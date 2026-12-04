@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Daily and weekly jobs return to their configured local time after the clocks move forward. A 02:30 job in Warsaw runs at 03:30 on the spring transition day and at 02:30 on its next scheduled day.
+
 - **Project screen moved out of `main.tsx`** into a typed `ProjectView` component (main.tsx 1577 → 1001 lines). Behaviour is unchanged.
 - **Stable lifecycle UI test**: `tests/lifecycle-ui.test.mjs` picked the first dependency checkbox, but tasks created in the same millisecond are listed in id order, so on fast CI runners it sometimes linked "Loose" instead of "Parent" and timed out. It now selects the prerequisite by its label (reproduced 7/12 failures with a frozen clock, 0/12 after the fix).
 - **`npm run qa:contrast` works again** and covers the current UI: all seven palettes, chat, conversation, skills, memory, plugins, schedule and settings at 1440 and 390 px (105 screens). Text over gradients or glass is estimated and fails only below the WCAG threshold. It found one real issue, the timestamp in your message bubble in Pure White (4.41:1), now fixed.

@@ -9,9 +9,12 @@ import { exact, text } from "./validate.js";
 export function nextDaily(time: string, now: number) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error("INVALID_INPUT");
   const [h, m] = time.split(":").map(Number);
-  const date = new Date(now); date.setHours(h!, m!, 0, 0);
-  if (date.getTime() <= now) date.setDate(date.getDate() + 1);
-  return date.getTime();
+  const day = new Date(now);
+  const atLocalTime = (offset: number) =>
+    new Date(day.getFullYear(), day.getMonth(), day.getDate() + offset, h, m).getTime();
+  const today = atLocalTime(0);
+  // Construct tomorrow independently because today's time may fall in a DST gap.
+  return today > now ? today : atLocalTime(1);
 }
 export function nextScheduled(job: {time:string; weekdays?:number[]; date?:string}, now:number):number {
   nextDaily(job.time,now);

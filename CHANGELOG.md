@@ -7,6 +7,7 @@
 - **Model picker**: an empty choice now reads "Provider default model" (only Hermes requires an explicit model); the select uses the free width instead of clipping names on phones; the OpenRouter field suggests `openrouter/auto`.
 - **Sidebar menu**: Home and Models (Connections) are first-class entries; Plugins has its own icon; Alt+digit shortcuts show on hover. Project chats are sorted pinned-first then by recency, capped at eight with "Show all", mark the open chat and pulse while an agent is running.
 - **Crash containment**: a screen that fails to render shows a retry/back notice inside the workspace instead of blanking the whole app (`ViewBoundary`).
+- **CI dependency audit** checks production dependencies only (`npm audit --omit=dev`). New advisories hit the electron-builder 26 toolchain, and their fixes exist only in the 27 prereleases. `ws` 8.23.1, `cross-spawn` and `minimatch` were patched in the lockfile.
 - **Fixes**: Connections crashed when executable detection returned nothing; the "First task" button overlapped the next card and used a missing icon; the task board used a missing `board` icon; two unused declarations removed.
 
 - **Project screen moved out of `main.tsx`** into a typed `ProjectView` component (main.tsx 1577 → 1001 lines). Behaviour is unchanged.

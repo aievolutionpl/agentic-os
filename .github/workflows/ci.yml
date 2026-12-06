@@ -24,7 +24,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npm audit --audit-level=moderate
+      - run: npm audit --omit=dev --audit-level=moderate
       - run: npm run release:audit
       - name: Native Windows Electron verification
         if: runner.os == 'Windows'

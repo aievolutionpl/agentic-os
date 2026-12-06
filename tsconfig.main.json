@@ -14,6 +14,7 @@
   "include": [
     "src/main/**/*.ts",
     "src/shared.ts",
+    "src/model-catalog.ts",
     "src/main/**/*.cts",
     "src/quota-visibility.ts"
   ]

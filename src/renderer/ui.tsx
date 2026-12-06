@@ -51,6 +51,11 @@ import {
   ArrowUp,
   ArrowLeft,
   TerminalSquare,
+  Puzzle,
+  House,
+  ChevronsDownUp,
+  Cpu,
+  SquareKanban,
 } from "lucide-react";
 const iconLibrary: Record<string, LucideIcon> = {
   settings: Settings,
@@ -101,6 +106,11 @@ const iconLibrary: Record<string, LucideIcon> = {
   up: ArrowUp,
   back: ArrowLeft,
   terminal: TerminalSquare,
+  plugin: Puzzle,
+  home: House,
+  collapse: ChevronsDownUp,
+  model: Cpu,
+  board: SquareKanban,
 };
 
 export function Icon({

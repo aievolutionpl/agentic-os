@@ -15,6 +15,7 @@ import {
   connectionState,
   relativeTime,
 } from "./ui";
+import { mergeModels, suggestedModels } from "../model-catalog";
 import { ProviderGuide } from "./ProviderGuide";
 import { ProviderIcon } from "./ProviderIcon";
 
@@ -87,7 +88,7 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
       .catch(() => setStatus("error"));
     void api
       .providerDetect?.()
-      .then(setDetected)
+      .then((found) => setDetected(found ?? {}))
       .catch(() => setStatus("error"));
     return () => {
       active = false;
@@ -131,6 +132,8 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
     }
   }
   if (!api.providerSettings) return null;
+  // Live models from the last check first, then curated current models for this agent.
+  const modelChoices = mergeModels(health?.models ?? [], suggestedModels(agent, pl ? "pl" : "en"));
   return (
     <section className="provider-setup" aria-labelledby="provider-setup-title">
       <div className="section-eyebrow">AI EVOLUTION POLSKA / CONNECTIONS</div>
@@ -202,10 +205,11 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
             )}
         <span className="helper">{pl ? "Wyłączenie zatrzymuje nowe zadania i ukrywa limity. Konto dostawcy pozostaje zalogowane." : "Disabling blocks new tasks and hides limits. The provider account stays signed in."}</span>
       </div>
-      <ProviderGuide key={agent} agent={agent} pl={pl} onDetect={async () => setDetected(await api.providerDetect!())} />
-      {onFirstTask && <button type="button" className="secondary" disabled={busy || !(health?.agent === agent && health.state === "connected")}
+      <ProviderGuide key={agent} agent={agent} pl={pl} onDetect={async () => setDetected((await api.providerDetect!()) ?? {})} />
+      {onFirstTask && <button type="button" className="secondary first-task-cta" disabled={busy || !(health?.agent === agent && health.state === "connected")}
+        title={health?.agent === agent && health.state === "connected" ? undefined : (pl ? "Najpierw sprawdź połączenie tego agenta" : "Check this agent's connection first")}
         onClick={() => onFirstTask(agent)}>
-        <Icon name="chat" />{pl ? "Pierwsze zadanie · poznaj projekt" : "First task · explore a project"}
+        <Icon name="message" />{pl ? "Pierwsze zadanie · poznaj projekt" : "First task · explore a project"}
       </button>}
       <form
         onSubmit={(event) => {
@@ -390,7 +394,7 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
                         ? "Wymaga CLI agy i jego logowania. Adapter wykonawczy jest eksperymentalny; przeglądy tylko do odczytu i wznowienia są niedostępne."
                         : "Requires agy CLI and its sign-in. Execution is experimental; read-only reviews and resume are unavailable."}
         </p>
-        {["gemini", "hermes", "antigravity"].includes(agent) && (
+        {["claude", "codex", "gemini", "hermes", "antigravity"].includes(agent) && (
           <label>
             {pl ? "Model w Agenting OS" : "Model in Agenting OS"}
             <select
@@ -408,10 +412,10 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
                     ? "Automatyczny model dostawcy"
                     : "Automatic provider model"}
               </option>
-              {model && !health?.models.some((m) => m.id === model) && (
+              {model && !modelChoices.some((m) => m.id === model) && (
                 <option value={model}>{model}</option>
               )}
-              {health?.models.map((m) => (
+              {modelChoices.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.id.startsWith("openai-codex:")
                     ? pl
@@ -424,8 +428,8 @@ export function ProviderSetup({ language, onFirstTask }: { language: "pl" | "en"
             </select>
             <small>
               {pl
-                ? "Zapisz połączenie po zmianie modelu. W Hermes wybór jest wymagany, aby uniknąć przypadkowego użycia innego dostawcy."
-                : "Save the connection after changing the model. Hermes requires an explicit choice to avoid unintentionally using another provider."}
+                ? "Zapisz połączenie po zmianie modelu. „Sprawdź połączenie” wczytuje aktualną listę modeli dostawcy. W Hermes wybór jest wymagany, aby uniknąć przypadkowego użycia innego dostawcy."
+                : "Save the connection after changing the model. “Check connection” loads the provider's current model list. Hermes requires an explicit choice to avoid unintentionally using another provider."}
             </small>
           </label>
         )}
@@ -986,7 +990,7 @@ function OpenRouterSetup({ language }: { language: "pl" | "en" }) {
             value={model}
             onChange={(e) => setModel(e.target.value)}
             list="router-models"
-            placeholder="provider/model"
+            placeholder="openrouter/auto"
             required
             maxLength={200}
             disabled={busy}

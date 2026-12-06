@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Current model catalog** (`src/model-catalog.ts`, reviewed 2026-12): Claude now offers the family aliases `opus`/`sonnet`/`haiku` (the Claude Code CLI resolves them to the newest model) plus pinned `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`. Live catalogs read from a connection (Codex `model/list`, Antigravity, ACP, local servers) always come first; curated models fill the list when discovery is slow or fails, grouped as "From connection" / "Recommended".
+- **Default model per agent** in Connections & models now also covers Claude Code and Codex, not only Gemini/Hermes/Antigravity.
+- **Model picker**: an empty choice now reads "Provider default model" (only Hermes requires an explicit model); the select uses the free width instead of clipping names on phones; the OpenRouter field suggests `openrouter/auto`.
+- **Sidebar menu**: Home and Models (Connections) are first-class entries; Plugins has its own icon; Alt+digit shortcuts show on hover. Project chats are sorted pinned-first then by recency, capped at eight with "Show all", mark the open chat and pulse while an agent is running.
+- **Crash containment**: a screen that fails to render shows a retry/back notice inside the workspace instead of blanking the whole app (`ViewBoundary`).
+- **Fixes**: Connections crashed when executable detection returned nothing; the "First task" button overlapped the next card and used a missing icon; the task board used a missing `board` icon; two unused declarations removed.
+
 - **Project screen moved out of `main.tsx`** into a typed `ProjectView` component (main.tsx 1577 → 1001 lines). Behaviour is unchanged.
 - **Stable lifecycle UI test**: `tests/lifecycle-ui.test.mjs` picked the first dependency checkbox, but tasks created in the same millisecond are listed in id order, so on fast CI runners it sometimes linked "Loose" instead of "Parent" and timed out. It now selects the prerequisite by its label (reproduced 7/12 failures with a frozen clock, 0/12 after the fix).
 - **`npm run qa:contrast` works again** and covers the current UI: all seven palettes, chat, conversation, skills, memory, plugins, schedule and settings at 1440 and 390 px (105 screens). Text over gradients or glass is estimated and fails only below the WCAG threshold. It found one real issue, the timestamp in your message bubble in Pure White (4.41:1), now fixed.

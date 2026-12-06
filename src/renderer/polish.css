@@ -169,3 +169,46 @@ html[data-theme] .project-sidebar:hover .project-tree {
     max-width: 88%;
   }
 }
+
+/* Sidebar: shortcut hints, active and running chats, overflow toggle. */
+.primary-nav .nav-item { position: relative; }
+.primary-nav .nav-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-shortcut {
+  margin-left: auto;
+  padding: 0 5px;
+  min-width: 16px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 4px;
+  font: 600 10px/16px var(--font-mono, ui-monospace, monospace);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.primary-nav .nav-item:hover .nav-shortcut { opacity: 0.7; }
+@media (pointer: coarse) { .nav-shortcut { display: none; } }
+.tree-chat[aria-current="page"] { color: var(--text); background: var(--surface-hover); font-weight: 600; }
+.tree-chat { position: relative; }
+.tree-chat-live {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--success, #22c55e);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success, #22c55e) 25%, transparent);
+  animation: tree-chat-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tree-chat-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .tree-chat-live { animation: none; } }
+.tree-more { display: block; width: 100%; padding: 4px 8px 6px 30px; font-size: 12px; text-align: left; }
+.model-picker optgroup { font-style: normal; font-weight: 600; }
+.provider-setup .first-task-cta { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; width: fit-content; margin: 4px 0 16px; }
+/* Model picker: the select takes the free space instead of clipping long model names. */
+.model-picker select,
+.model-picker input { flex: 1 1 auto; min-width: 0; max-width: none; text-overflow: ellipsis; }
+.model-picker .composer-tool { flex: 0 0 auto; }
+.model-warning { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--warning, #f59e0b); }
+@media (max-width: 600px) { .model-picker { max-width: 100%; flex: 1 1 100%; } }
+/* Eight primary entries: keep them compact so the project tree keeps room on laptop screens. */
+html .project-sidebar .primary-nav .nav-item { min-height: 34px; padding-block: 6px; }
+@media (pointer: coarse) { html .project-sidebar .primary-nav .nav-item { min-height: 44px; } }

@@ -42,9 +42,11 @@ export function ModelPicker({
   const change = useRef(onChange); change.current = onChange;
   useEffect(() => {
     if (value || disabled || custom) return;
-    const selected = provider?.model || liveModels[0]?.id || (provider?.configured ? suggestedModels(agent)[0]?.id : undefined);
+    // Curated suggestions are only offered, never committed: an empty value
+    // means the provider default until the user or the live catalog decides.
+    const selected = provider?.model || liveModels[0]?.id;
     if (selected) change.current(selected);
-  }, [value, disabled, custom, provider?.model, provider?.configured, liveModels, agent]);
+  }, [value, disabled, custom, provider?.model, liveModels]);
   useEffect(() => {
     generation.current++;
     setModelKey(key);

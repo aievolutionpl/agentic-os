@@ -32,6 +32,7 @@ import { UsageLedgerPanel } from "./UsageLedgerPanel";
 import { ControlCenter } from "./ControlCenter";
 import { Inbox } from "./Inbox";
 import { CommandPalette, type Command } from "./CommandPalette";
+import { ChatSearch } from "./ChatSearch";
 import { OpenQuotaPanel } from "./OpenQuotaPanel";
 import { ChatWorkspace, startNewChat } from "./ChatWorkspace";
 import { HarnessPanel } from "./HarnessPanel";
@@ -72,7 +73,7 @@ const agentChoices = [
 ];
 function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [chatRequest, setChatRequest] = useState<{id: string; project?: string; nonce: number; firstTaskAgent?: Agent}>();
+  const [chatRequest, setChatRequest] = useState<{id: string; project?: string; nonce: number; firstTaskAgent?: Agent; messageId?: string}>();
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
     [projectId, setProjectId] = useState("");
   const [data, setData] = useState<ProjectData>({
@@ -108,7 +109,15 @@ function App() {
   back.current = goBack;
   const [attention, setAttention] = useState<Attention | null>(null),
     [attentionFailed, setAttentionFailed] = useState(false),
-    [palette, setPalette] = useState(false);
+    [palette, setPalette] = useState(false),
+    [chatSearch, setChatSearch] = useState(false);
+  // Zen mode hides the sidebar and top bar so only the current screen stays (Ctrl+.).
+  const [zen, setZen] = useState(() => {
+    try { return localStorage.getItem("agenting-zen") === "1"; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("agenting-zen", zen ? "1" : "0"); } catch { /* storage unavailable */ }
+  }, [zen]);
   const [requestedTask, setRequestedTask] = useState<string | null>(null);
   // Connection evidence for the sidebar agent dock; refreshed on every view
   // change so a check run on any screen shows up everywhere.
@@ -332,6 +341,32 @@ function App() {
   useEffect(() => {
     const open = (event: KeyboardEvent) => {
       if (
+        event.key === "." &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !document.querySelector("dialog[open]") &&
+        !(event.target instanceof HTMLElement && event.target.closest(".xterm"))
+      ) {
+        event.preventDefault();
+        setZen((value) => !value);
+        return;
+      }
+      if (
+        event.key.toLowerCase() === "f" &&
+        (event.ctrlKey || event.metaKey) &&
+        event.shiftKey &&
+        !event.altKey &&
+        api?.chatList &&
+        !document.querySelector("dialog[open]:not(.global-chat-search)") &&
+        !(event.target instanceof HTMLElement && event.target.closest(".xterm"))
+      ) {
+        event.preventDefault();
+        setPalette(false);
+        setChatSearch((value) => !value);
+        return;
+      }
+      if (
         event.key.toLowerCase() !== "k" ||
         !(event.ctrlKey || event.metaKey) ||
         event.altKey ||
@@ -510,7 +545,8 @@ function App() {
       api, prefs, history, snapshot, project, data, attention, w,
       setView, setTab, setRequestedTask, setQuery, setToast, goBack,
       openAttention, selectProject, openProject, startDemoProject, runScan,
-      preferences,
+      preferences, searchChats: () => setChatSearch(true),
+      zen, toggleZen: () => setZen((value) => !value),
     });
   }
   function openProject() {
@@ -540,7 +576,7 @@ function App() {
     return <WorkspaceNavigation onRenamed={() => void refresh()} projects={snapshot?.projects ?? []} pl={prefs.language === "pl"} view={view} activeChat={chatRequest?.id || undefined}
       navigate={(next, id) => { setView(next as typeof view); if (id) void selectProject(id); }}
       openChat={(id, project) => { setChatRequest({id, project, nonce: Date.now()}); setView("chat"); }}
-      newProject={openProject} settings={() => { setSettingsOpen(true); setProjectsExpanded(false); }} close={() => setProjectsExpanded(false)} />;
+      newProject={openProject} searchChats={api?.chatList ? () => { setProjectsExpanded(false); setChatSearch(true); } : undefined} settings={() => { setSettingsOpen(true); setProjectsExpanded(false); }} close={() => setProjectsExpanded(false)} />;
   }
   if (!api)
     return (
@@ -550,8 +586,8 @@ function App() {
       </main>
     );
   return (
-    <div className="shell" ref={() => applyWorkspaceLayout()}>
-      {narrow ? (
+    <div className={`shell ${zen ? "zen" : ""}`} ref={() => applyWorkspaceLayout()}>
+      {zen ? null : narrow ? (
         <Modal
           open={projectsExpanded}
           onClose={() => setProjectsExpanded(false)}
@@ -567,10 +603,17 @@ function App() {
           {sidebar()}
         </aside>
       )}
-      {!narrow && <SidebarResize/>}
+      {!narrow && !zen && <SidebarResize/>}
       <div className="body">
         {prefs.theme === "matrix" && <MatrixRain />}
-        <TopBar
+        {zen && (
+          <button className="zen-exit" onClick={() => setZen(false)} title={prefs.language === "pl" ? "Wyjdź z trybu skupienia · Ctrl+." : "Leave focus mode · Ctrl+."} aria-keyshortcuts="Control+.">
+            <Icon name="collapse" />
+            <span>{prefs.language === "pl" ? "Tryb skupienia" : "Focus mode"}</span>
+            <kbd aria-hidden="true">Ctrl+.</kbd>
+          </button>
+        )}
+        {!zen && <TopBar
           prefs={prefs}
           screenTitle={screenTitle}
           projectName={view === "center" ? undefined : project?.name}
@@ -584,7 +627,7 @@ function App() {
           onSearch={() => setPalette(true)}
           onSettings={() => setSettingsOpen(true)}
           onQuota={() => setView("quota")}
-        />
+        />}
         <main ref={contentPane} aria-busy={busy || loading}>
           <div className="workspace-content">
             {error && (
@@ -973,6 +1016,17 @@ function App() {
           </button>
         </div>
       </Modal>
+      {chatSearch && (
+        <ChatSearch
+          open={chatSearch}
+          onClose={() => setChatSearch(false)}
+          language={prefs.language}
+          onOpen={(hit) => {
+            setChatRequest({ id: hit.chatId, nonce: Date.now(), messageId: hit.messageId });
+            setView("chat");
+          }}
+        />
+      )}
       {palette && (
         <CommandPalette
           open={palette}

@@ -18,6 +18,8 @@ import { TaskBoard } from "./TaskBoard";
 import { ProviderSetup } from "./ProviderSetup";
 import { RoutePreview } from "./RoutePreview";
 import { ExtensionsPanel } from "./ExtensionsPanel";
+import { useState } from "react";
+import { ExpiryField, MemoryStateBadge, SupersedeForm, expiryFor, filterMemory, memoryState, type ExpiryChoice, type MemoryFilter } from "./memory-lifecycle";
 import { BrowserPanel } from "./BrowserPanel";
 import { OrchestrationPanel } from "./OrchestrationPanel";
 import { MasterPanel } from "./MasterPanel";
@@ -79,6 +81,13 @@ export function ProjectView(p: ProjectViewProps) {
   const {
     agentChoices, busy, composer, copyPath, data, draft, gitHealth, implementer, loading, mutate, prefs, project, projectId, projectOpen, projectsExpanded, query, reloadProject, requestedTask, reviewer, setChatRequest, setDeleting, setDrafts, setError, setImplementer, setQuery, setReviewer, setSnapshot, setTab, setTaskFilter, setTaskQuery, setView, snapshot, tab, taskAction, taskFilter, taskQuery, visibleMemory, w,
   } = p;
+  const pl = prefs.language === "pl";
+  const [expiryChoice, setExpiryChoice] = useState<ExpiryChoice>("never");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [memoryFilter, setMemoryFilter] = useState<MemoryFilter>("current");
+  const [correcting, setCorrecting] = useState<string | null>(null);
+  const shownMemory = filterMemory(visibleMemory, memoryFilter);
+  const staleCount = filterMemory(visibleMemory, "stale").length;
   return (
     <>
       <div className="page-title">
@@ -514,8 +523,11 @@ export function ProjectView(p: ProjectViewProps) {
                   content: String(fd.get("content")),
                   source: String(fd.get("source")),
                   scope: fd.get("shared") ? "workspace" : "project",
+                  expiresAt: expiryFor(expiryChoice, expiryDate),
                 });
                 form.reset();
+                setExpiryChoice("never");
+                setExpiryDate("");
                 await reloadProject(id);
               });
             }}
@@ -551,21 +563,38 @@ export function ProjectView(p: ProjectViewProps) {
                     : "Share across the workspace"}
                 </span>
               </label>
+              <ExpiryField pl={pl} disabled={busy} choice={expiryChoice} date={expiryDate} onChoice={setExpiryChoice} onDate={setExpiryDate} />
               <span className="helper">{w.noSecrets}</span>
-              <button className="primary" disabled={busy || loading}>
+              <button className="primary" disabled={busy || loading || (expiryChoice === "custom" && !expiryDate)}>
                 {w.saveMemory}
               </button>
             </div>
           </form>
-          {!visibleMemory.length ? (
+          {!!data.memory.length && (
+            <div className="memory-filter" role="radiogroup" aria-label={pl ? "Pokaż notatki" : "Show notes"}>
+              {([["current", pl ? "Aktualne" : "Current"], ["stale", pl ? `Nieaktualne (${staleCount})` : `Out of date (${staleCount})`], ["all", pl ? "Wszystkie" : "All"]] as const).map(([value, label]) => (
+                <button key={value} type="button" role="radio" aria-checked={memoryFilter === value} className={memoryFilter === value ? "selected" : ""} onClick={() => setMemoryFilter(value)}>{label}</button>
+              ))}
+            </div>
+          )}
+          {!shownMemory.length ? (
             <p className="empty-list">
-              {data.memory.length ? w.noMatches : w.noMemory}
+              {!data.memory.length ? w.noMemory : memoryFilter === "stale" && !query ? (pl ? "Brak nieaktualnych notatek. Wygasłe i zastąpione wpisy pojawią się tutaj." : "No out-of-date notes. Expired and replaced notes appear here.") : w.noMatches}
             </p>
           ) : (
             <ul className="memories">
-              {visibleMemory.map((memory) => (
-                <li key={memory.id}>
-                  <p className="memory-content">{memory.content}</p>
+              {shownMemory.map((memory) => (
+                <li key={memory.id} className={`memory-${memoryState(memory)}`}>
+                  {correcting === memory.id ? (
+                    <SupersedeForm memory={memory} pl={pl} busy={busy} onCancel={() => setCorrecting(null)}
+                      onSave={async ({ content, expiresAt }) => {
+                        // Shared notes from another project are owned there; the store looks them up by owner.
+                        await api.supersedeMemory({ projectId: memory.projectId, id: memory.id, content, expiresAt });
+                        setCorrecting(null);
+                        await reloadProject(projectId);
+                      }} />
+                  ) : <p className="memory-content">{memory.content}</p>}
+                  <MemoryStateBadge memory={memory} pl={pl} language={prefs.language} />
                   <span className="memory-scope">
                     {memory.scope === "workspace"
                       ? prefs.language === "pl"
@@ -582,6 +611,11 @@ export function ProjectView(p: ProjectViewProps) {
                         prefs.language,
                       )}
                     </span>
+                    {!memory.supersededBy && correcting !== memory.id && (
+                      <button className="text-action" disabled={busy} onClick={() => setCorrecting(memory.id)}>
+                        <Icon name="edit" />{pl ? "Popraw" : "Correct"}
+                      </button>
+                    )}
                     <button
                       className="cancel-action"
                       disabled={busy}

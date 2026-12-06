@@ -212,3 +212,45 @@ html[data-theme] .project-sidebar:hover .project-tree {
 /* Eight primary entries: keep them compact so the project tree keeps room on laptop screens. */
 html .project-sidebar .primary-nav .nav-item { min-height: 34px; padding-block: 6px; }
 @media (pointer: coarse) { html .project-sidebar .primary-nav .nav-item { min-height: 44px; } }
+
+/* Memory lifecycle: expiry, replacement and the current/out-of-date filter. */
+.memory-expiry-field { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.memory-expiry-field label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+.memory-expiry-field select,
+.memory-expiry-field input[type="date"] { min-height: 32px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; }
+.memory-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+.memory-filter button { min-height: 30px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 600; }
+.memory-filter button.selected { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.memory-state { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 12%, transparent); }
+.memory-state .icon { width: 12px; height: 12px; }
+.memory-state.state-expiring { color: var(--warning, #f59e0b); background: color-mix(in srgb, var(--warning, #f59e0b) 14%, transparent); }
+.memories li.memory-expired .memory-content,
+.memories li.memory-superseded .memory-content { opacity: 0.6; text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.memory-supersede { display: grid; gap: 10px; }
+.memory-supersede label { display: grid; gap: 6px; }
+.memory-supersede textarea { min-height: 90px; }
+.memory-supersede .form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.memory-supersede .error-text { margin: 0; color: var(--danger, #ef4444); font-size: 13px; }
+.memories li { display: grid; gap: 6px; }
+.memories li .memory-scope { width: fit-content; max-width: 100%; }
+.memories li .memory-meta { align-items: center; }
+.memories li .memory-meta > span:first-child { margin-right: auto; }
+.memories li .memory-meta .text-action { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Chat search (Ctrl+Shift+F) */
+.global-chat-search .chat-hit { align-items: flex-start; }
+.global-chat-search .chat-hit > svg { margin-top: 2px; flex: none; }
+.global-chat-search .chat-hit-body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.global-chat-search .chat-hit-body strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.global-chat-search .chat-hit-snippet { color: var(--muted, #9aa4b2); font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.global-chat-search mark { background: color-mix(in srgb, var(--accent, #7dd3fc) 32%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.global-chat-search .chat-hit small { flex: none; white-space: nowrap; }
+.chat-message.search-flash { animation: search-flash 1.8s ease-out; border-radius: 12px; }
+@keyframes search-flash { 0%, 30% { box-shadow: 0 0 0 2px var(--accent, #7dd3fc); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: reduce) { .chat-message.search-flash { animation: none; outline: 2px solid var(--accent, #7dd3fc); } }
+
+/* Focus (zen) mode: no sidebar or top bar, a quiet pill to leave it. */
+.shell.zen > .body { flex: 1; min-width: 0; position: relative; }
+.zen-exit { position: fixed; top: 10px; right: 14px; z-index: 30; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; opacity: .45; transition: opacity .15s ease; background: var(--panel, rgba(15, 23, 42, .8)); border: 1px solid var(--line, rgba(148, 163, 184, .25)); }
+.zen-exit:hover, .zen-exit:focus-visible { opacity: 1; }
+.zen-exit kbd { font-size: 10px; opacity: .7; }

@@ -135,7 +135,7 @@ export function ChatWorkspace({
   onTask,
 }: {
   language: "pl" | "en";
-  request?: { id: string; project?: string; nonce: number; firstTaskAgent?: Agent };
+  request?: { id: string; project?: string; nonce: number; firstTaskAgent?: Agent; messageId?: string };
   projects: Project[];
   onConfigure: () => void;
   onProjectsChanged: () => void;
@@ -204,6 +204,7 @@ export function ChatWorkspace({
   const bottom = useRef<HTMLDivElement>(null),
     current = useRef(selected),
     live = useRef(true);
+  const jumpTo = useRef<{ chat: string; message: string } | null>(null);
   const chat = sessions.find((s) => s.id === selected),
     running = chat?.status === "running";
   current.current = selected;
@@ -271,7 +272,22 @@ export function ChatWorkspace({
     autoFollow.current = true;
     setUnseen(false);
   }, [selected]);
+  /** A search hit opens the chat at that message instead of the bottom. */
+  function jumpToMessage() {
+    const target = jumpTo.current;
+    if (!target || chat?.id !== target.chat) return false;
+    const node = document.getElementById(`chat-msg-${target.message}`);
+    if (!node) return false;
+    jumpTo.current = null;
+    autoFollow.current = false;
+    node.scrollIntoView({ block: "center" });
+    node.classList.remove("search-flash");
+    void node.offsetWidth;
+    node.classList.add("search-flash");
+    return true;
+  }
   useEffect(() => {
+    if (jumpToMessage()) return;
     if (autoFollow.current)
       bottom.current?.scrollIntoView({ block: "nearest" });
     else setUnseen(true);
@@ -317,6 +333,9 @@ export function ChatWorkspace({
   }
   useEffect(() => {
     if (!request) return;
+    jumpTo.current = request.id && request.messageId ? { chat: request.id, message: request.messageId } : null;
+    // Already open: no selection change will re-run the scroll effect.
+    if (request.id === selected) jumpToMessage();
     selectChat(request.id);
     if (!request.id) {
       setExisting(request.project ?? "");

@@ -588,7 +588,8 @@ export function ProjectView(p: ProjectViewProps) {
                   {correcting === memory.id ? (
                     <SupersedeForm memory={memory} pl={pl} busy={busy} onCancel={() => setCorrecting(null)}
                       onSave={async ({ content, expiresAt }) => {
-                        await api.supersedeMemory({ projectId, id: memory.id, content, expiresAt });
+                        // Shared notes from another project are owned there; the store looks them up by owner.
+                        await api.supersedeMemory({ projectId: memory.projectId, id: memory.id, content, expiresAt });
                         setCorrecting(null);
                         await reloadProject(projectId);
                       }} />

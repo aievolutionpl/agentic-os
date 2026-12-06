@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Current model catalog** (`src/model-catalog.ts`, reviewed 2026-12): Claude now offers the family aliases `opus`/`sonnet`/`haiku` (the Claude Code CLI resolves them to the newest model) plus pinned `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`. Live catalogs read from a connection (Codex `model/list`, Antigravity, ACP, local servers) always come first; curated models fill the list when discovery is slow or fails, grouped as "From connection" / "Recommended".
+- **Current model catalog** (`src/model-catalog.ts`, reviewed 2026-12): Claude now offers the family aliases `opus`/`sonnet`/`haiku` (the Claude Code CLI resolves them to the newest model) plus pinned `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`. Live catalogs read from a connection (Codex `model/list`, Antigravity, ACP, local servers) always come first; curated models fill the list when discovery is slow or fails, grouped as "From connection" / "Recommended". Suggestions are offered, never auto-selected, so a live catalog always decides.
 - **Default model per agent** in Connections & models now also covers Claude Code and Codex, not only Gemini/Hermes/Antigravity.
 - **Model picker**: an empty choice now reads "Provider default model" (only Hermes requires an explicit model); the select uses the free width instead of clipping names on phones; the OpenRouter field suggests `openrouter/auto`.
 - **Sidebar menu**: Home and Models (Connections) are first-class entries; Plugins has its own icon; Alt+digit shortcuts show on hover. Project chats are sorted pinned-first then by recency, capped at eight with "Show all", mark the open chat and pulse while an agent is running.

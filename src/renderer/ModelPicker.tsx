@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { Agent, ProviderSetting } from "../shared";
 import { Icon } from "./ui";
+import { mergeModels, suggestedModels } from "../model-catalog";
 
 const catalogs = new Map<string, { id: string; name: string }[]>();
 export function ModelPicker({
@@ -28,7 +29,11 @@ export function ModelPicker({
   ]);
   const [storedModels, setModels] = useState(catalogs.get(key) ?? []);
   const [modelKey, setModelKey] = useState(key);
-  const models = modelKey === key ? storedModels : (catalogs.get(key) ?? []);
+  const liveModels = modelKey === key ? storedModels : (catalogs.get(key) ?? []);
+  // Live catalogs win; curated current models fill the list when discovery is slow or unavailable.
+  const models = mergeModels(liveModels, suggestedModels(agent, pl ? "pl" : "en"));
+  const live = models.filter((m) => !m.suggested);
+  const suggested = models.filter((m) => m.suggested);
   const [loading, setLoading] = useState(false),
     [problem, setProblem] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -37,9 +42,9 @@ export function ModelPicker({
   const change = useRef(onChange); change.current = onChange;
   useEffect(() => {
     if (value || disabled || custom) return;
-    const selected = provider?.model || models[0]?.id;
+    const selected = provider?.model || liveModels[0]?.id || (provider?.configured ? suggestedModels(agent)[0]?.id : undefined);
     if (selected) change.current(selected);
-  }, [value, disabled, custom, provider?.model, models]);
+  }, [value, disabled, custom, provider?.model, provider?.configured, liveModels, agent]);
   useEffect(() => {
     generation.current++;
     setModelKey(key);
@@ -73,6 +78,8 @@ export function ModelPicker({
     }
   }
   const label = pl ? "Model rozmowy" : "Conversation model";
+  // Only Hermes refuses to start without an explicit model; others fall back to the provider default.
+  const requiresModel = agent === "hermes";
   return (
     <div className="model-picker">
       <Icon name="spark" />
@@ -99,17 +106,36 @@ export function ModelPicker({
             else onChange(e.target.value);
           }}
         >
-          <option value="">
-            {provider?.model || (loading ? (pl ? "Wczytuję modele…" : "Loading models…") : (pl ? "Wybierz model…" : "Choose a model…"))}
-          </option>
+          {(!value || !requiresModel) && (
+            <option value="" disabled={requiresModel}>
+              {loading
+                ? (pl ? "Wczytuję modele…" : "Loading models…")
+                : requiresModel
+                  ? (pl ? "Wybierz model…" : "Choose a model…")
+                  : (pl ? "Domyślny model dostawcy" : "Provider default model")}
+            </option>
+          )}
           {value && !models.some((m) => m.id === value) && (
             <option value={value}>{value}</option>
           )}
-          {models.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
+          {live.length > 0 && (
+            <optgroup label={pl ? "Z połączenia" : "From connection"}>
+              {live.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {suggested.length > 0 && (
+            <optgroup label={pl ? "Polecane (aktualne)" : "Recommended (current)"}>
+              {suggested.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <option value="__custom__">
             {pl ? "Własny identyfikator…" : "Custom model ID…"}
           </option>
@@ -149,7 +175,9 @@ export function ModelPicker({
       )}
       {problem && (
         <span role="status" className="model-warning">
-          {pl ? "Brak katalogu" : "Catalog unavailable"}
+          {suggested.length
+            ? (pl ? "Brak katalogu · pokazuję polecane" : "No catalog · showing recommended")
+            : (pl ? "Brak katalogu" : "Catalog unavailable")}
         </span>
       )}
     </div>

@@ -46,6 +46,7 @@ import "./themes.css";
 import "./glass.css";
 import "./matrix.css";
 import "./polish.css";
+import { ViewBoundary } from "./ViewBoundary";
 import { MatrixRain } from "./MatrixRain";
 import { type HistoryEntry, type View, VIEW_SHORTCUTS, historyEntry, pushHistory, viewLabel } from "./views";
 import { ProjectOverview } from "./ProjectOverview";
@@ -536,7 +537,7 @@ function App() {
     );
   }
   function sidebar() {
-    return <WorkspaceNavigation onRenamed={() => void refresh()} projects={snapshot?.projects ?? []} pl={prefs.language === "pl"} view={view}
+    return <WorkspaceNavigation onRenamed={() => void refresh()} projects={snapshot?.projects ?? []} pl={prefs.language === "pl"} view={view} activeChat={chatRequest?.id || undefined}
       navigate={(next, id) => { setView(next as typeof view); if (id) void selectProject(id); }}
       openChat={(id, project) => { setChatRequest({id, project, nonce: Date.now()}); setView("chat"); }}
       newProject={openProject} settings={() => { setSettingsOpen(true); setProjectsExpanded(false); }} close={() => setProjectsExpanded(false)} />;
@@ -593,6 +594,7 @@ function App() {
                 <button onClick={() => void refresh()}>{w.retry}</button>
               </div>
             )}
+            <ViewBoundary key={view} pl={prefs.language === "pl"} onHome={() => setView("chat")}>
             {view === "chat" ? (
               <ChatWorkspace
                 request={chatRequest}
@@ -765,6 +767,7 @@ function App() {
                 w={w}
               />
             )}
+            </ViewBoundary>
           </div>
         </main>
         {api?.connectorScan && (

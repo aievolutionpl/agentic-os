@@ -26,15 +26,6 @@ const TONES: Record<ConnectorStatus["state"], string> = {
 };
 const NEXT_STEP_INSTALL = new Set(["ollama", "opencode"]);
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .map((part) => part.slice(0, 1))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 export function nextSteps(connectors: ConnectorStatus[]) {
   const steps: { id: string; key: string; name: string }[] = [];
   for (const c of connectors) {

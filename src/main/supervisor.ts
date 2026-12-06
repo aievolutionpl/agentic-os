@@ -1,4 +1,5 @@
 import { WORKFLOWS } from "./knowledge.js";
+import { suggestedModels } from "../model-catalog.js";
 import {
   EVIDENCE_LIMIT,
   MAX_ATTEMPTS,
@@ -333,11 +334,7 @@ export class Supervisor {
         return {
           ...result,
           state: body.loggedIn === true ? "connected" : "needs-auth",
-          models: [
-            { id: "sonnet", name: "Claude Sonnet" },
-            { id: "opus", name: "Claude Opus" },
-            { id: "haiku", name: "Claude Haiku" },
-          ],
+          models: suggestedModels("claude", "en").map(({ id, name }) => ({ id, name })),
           detail:
             body.loggedIn === true
               ? body.authMethod === "claude.ai" ? "SUBSCRIPTION_SIGN_IN_VERIFIED" : "CLI_SIGN_IN_VERIFIED"

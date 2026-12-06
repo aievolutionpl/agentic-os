@@ -42,7 +42,7 @@ export const ChatMessageView = memo(function ChatMessageView({
 }: Props) {
   const pl = language === "pl";
   return (
-    <article className={`chat-message ${m.role}`}>
+    <article id={`chat-msg-${m.id}`} className={`chat-message ${m.role}`}>
       <div className="message-author">
         {m.role === "assistant" ? (
           <ProviderIcon provider={agent} />

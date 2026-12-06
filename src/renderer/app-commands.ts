@@ -36,6 +36,11 @@ export interface CommandContext {
   startDemoProject: () => Promise<void>;
   runScan: () => Promise<void>;
   preferences: (patch: Partial<Preferences>) => Promise<void>;
+  /** Opens full-text search across every chat (Ctrl+Shift+F). */
+  searchChats?: () => void;
+  zen?: boolean;
+  /** Hides the sidebar and top bar (Ctrl+.). */
+  toggleZen?: () => void;
 }
 
 /** Builds the command palette entries: navigation, projects, tasks, memory and actions. */
@@ -44,7 +49,7 @@ export function buildCommands(c: CommandContext): Command[] {
     api, prefs, history, snapshot, project, data, attention, w,
     setView, setTab, setRequestedTask, setQuery, setToast, goBack,
     openAttention, selectProject, openProject, startDemoProject, runScan,
-    preferences,
+    preferences, searchChats, zen, toggleZen,
   } = c;
   const pl = prefs.language === "pl",
     go = pl ? "Przejdź" : "Go to",
@@ -148,6 +153,32 @@ export function buildCommands(c: CommandContext): Command[] {
       });
   }
   list.push(
+    ...(searchChats && api?.chatList
+      ? [
+          {
+            id: "action-search-chats",
+            label: pl ? "Szukaj we wszystkich rozmowach" : "Search all chats",
+            group: act,
+            icon: "search",
+            hint: "Ctrl+Shift+F",
+            run: searchChats,
+          },
+        ]
+      : []),
+    ...(toggleZen
+      ? [
+          {
+            id: "action-zen",
+            label: zen
+              ? (pl ? "Wyjdź z trybu skupienia" : "Leave focus mode")
+              : (pl ? "Tryb skupienia (ukryj menu)" : "Focus mode (hide menus)"),
+            group: act,
+            icon: "collapse",
+            hint: "Ctrl+.",
+            run: toggleZen,
+          },
+        ]
+      : []),
     {
       id: "action-new-project",
       label: pl ? "Nowy projekt" : "New project",

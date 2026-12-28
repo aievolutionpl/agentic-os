@@ -59,11 +59,11 @@
     "electron-builder": "26.18.0",
     "esbuild": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jsdom": "https://registry.npmjs.org/jsdom/-/jsdom-20.0.3.tgz",
     "playwright": "https://registry.npmjs.org/playwright/-/playwright-1.64.0.tgz",
     "typescript": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vite": "https://registry.npmjs.org/vite/-/vite-7.3.7.tgz"
   },
   "overrides": {
